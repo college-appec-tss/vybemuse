@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vybemuse.onrender.com/sitemap.xml
+Sitemap:https://vybemuse.onrender.com/sitemap.xml
