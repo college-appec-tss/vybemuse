@@ -27,6 +27,7 @@ const infoTasks = new Map();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
+// SECURITY
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -56,7 +57,7 @@ app.use(helmet({
 
 app.use(express.json({ limit: "12kb" }));
 
-// API rate limiting
+// API RATE LIMITING
 app.use("/api", rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 500,
@@ -68,6 +69,7 @@ app.use("/api", rateLimit({
   }
 }));
 
+// ALLOWED FORMATS
 const allowedFormats = new Set([
   "144p",
   "240p",
@@ -80,7 +82,7 @@ const allowedFormats = new Set([
   "mp3"
 ]);
 
-// Exact domains and their legitimate subdomains.
+// SUPPORTED DOMAINS
 const supportedDomains = [
   "youtube.com",
   "tiktok.com",
@@ -89,7 +91,6 @@ const supportedDomains = [
   "vimeo.com"
 ];
 
-// These short domains are accepted exactly.
 const supportedExactHosts = new Set([
   "youtu.be",
   "fb.watch"
@@ -105,6 +106,7 @@ function isSupportedHost(hostname) {
   );
 }
 
+// VALIDATE VIDEO URL
 function validateVideoUrl(value) {
   if (typeof value !== "string" || value.length > 2048) {
     return null;
@@ -128,6 +130,7 @@ function validateVideoUrl(value) {
   }
 }
 
+// SAFE ERROR MESSAGE
 function publicErrorMessage(message, fallback) {
   const safe = typeof message === "string" ? message.trim() : "";
 
@@ -202,7 +205,7 @@ async function vidfetch(endpoint, {
       const error = new Error(
         publicErrorMessage(
           data.message || data.error || data.detail,
-          `videos returned ${response.status}  may be it is not a short video.`
+          `videos returned ${response.status} may be it is not a short video.`
         )
       );
 
@@ -247,6 +250,7 @@ async function vidfetch(endpoint, {
   }
 }
 
+// API ERROR HANDLER
 function sendApiError(res, error, fallback) {
   console.error("[API error]", error.message);
 
@@ -256,6 +260,7 @@ function sendApiError(res, error, fallback) {
   });
 }
 
+// PROVIDER RESPONSE
 function unwrapProviderObject(payload) {
   return (
     payload?.job ||
@@ -267,6 +272,7 @@ function unwrapProviderObject(payload) {
   );
 }
 
+// GET DOWNLOAD JOB
 async function getProviderJob(jobId) {
   const payload = await vidfetch(
     `/v1/downloads/${encodeURIComponent(jobId)}`,
@@ -279,6 +285,7 @@ async function getProviderJob(jobId) {
   return unwrapProviderObject(payload);
 }
 
+// GET DOWNLOAD URL
 function getDownloadUrl(job) {
   return (
     job.download_url ||
@@ -289,6 +296,7 @@ function getDownloadUrl(job) {
   );
 }
 
+// VALIDATE DOWNLOAD URL
 function validateProviderDownloadUrl(value) {
   if (typeof value !== "string" || value.length > 8192) {
     return null;
@@ -321,6 +329,7 @@ function validateProviderDownloadUrl(value) {
   }
 }
 
+// SAFE FILENAME
 function safeFilename(value, extension) {
   const cleaned = String(value || "vybemuse-download")
     .normalize("NFKD")
@@ -334,30 +343,43 @@ function safeFilename(value, extension) {
   return `${base}.${extension}`;
 }
 
-// WEBSITE
+// ======================================
+// WEBSITE ROUTES
+// ======================================
+
 app.get("/", (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
-app.use(express.static(__dirname, {
-  maxAge: "7d",
-  index: false,
+// ======================================
+// SEO ROUTES
+// IMPORTANT: KEEP ABOVE express.static()
+// ======================================
 
-  setHeaders(res, filePath) {
-    if (filePath.endsWith(".html")) {
-      res.setHeader("Cache-Control", "no-cache");
-    }
-  }
-}));
-
-// SEO
 app.get("/robots.txt", (_req, res) => {
+
+  res.setHeader(
+    "Cache-Control",
+    "no-cache, no-store, must-revalidate"
+  );
+
   res.type("text/plain").send(
-    `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`
+    `User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`
   );
 });
 
 app.get("/sitemap.xml", (_req, res) => {
+
+  res.setHeader(
+    "Cache-Control",
+    "no-cache, no-store, must-revalidate"
+  );
+
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -370,7 +392,26 @@ app.get("/sitemap.xml", (_req, res) => {
   );
 });
 
-// HEALTH
+// ======================================
+// STATIC WEBSITE FILES
+// ======================================
+
+app.use(express.static(__dirname, {
+  maxAge: "7d",
+  index: false,
+  dotfiles: "ignore",
+
+  setHeaders(res, filePath) {
+    if (filePath.endsWith(".html")) {
+      res.setHeader("Cache-Control", "no-cache");
+    }
+  }
+}));
+
+// ======================================
+// HEALTH CHECK
+// ======================================
+
 app.get("/api/health", (_req, res) => {
   res.json({
     success: true,
@@ -380,8 +421,12 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+// ======================================
 // MEDIA INFORMATION
+// ======================================
+
 app.post("/api/video/info", (req, res) => {
+
   const url = validateVideoUrl(req.body?.url);
 
   if (!url) {
@@ -408,7 +453,7 @@ app.post("/api/video/info", (req, res) => {
     message: null
   });
 
-  // Run the provider request in the background.
+  // RUN PROVIDER REQUEST IN BACKGROUND
   (async () => {
     try {
       const data = await vidfetch("/v1/info", {
@@ -434,6 +479,7 @@ app.post("/api/video/info", (req, res) => {
       console.log(`[Info task] ${taskId} completed`);
 
     } catch (error) {
+
       console.error("[VidFetch info task]", error.message);
 
       infoTasks.set(taskId, {
@@ -448,7 +494,7 @@ app.post("/api/video/info", (req, res) => {
     }
   })();
 
-  // Remove old task after 20 minutes.
+  // REMOVE OLD TASK AFTER 20 MINUTES
   const cleanup = setTimeout(() => {
     infoTasks.delete(taskId);
   }, 20 * 60 * 1000);
@@ -463,8 +509,12 @@ app.post("/api/video/info", (req, res) => {
   });
 });
 
+// ======================================
 // INFORMATION TASK STATUS
+// ======================================
+
 app.get("/api/video/info/status/:id", (req, res) => {
+
   const taskId = req.params.id;
 
   if (!/^info_[a-f0-9]{32}$/.test(taskId)) {
@@ -511,8 +561,12 @@ app.get("/api/video/info/status/:id", (req, res) => {
   });
 });
 
+// ======================================
 // CREATE DOWNLOAD JOB
+// ======================================
+
 app.post("/api/video/download", async (req, res) => {
+
   const url = validateVideoUrl(req.body?.url);
 
   const format = typeof req.body?.format === "string"
@@ -541,6 +595,7 @@ app.post("/api/video/download", async (req, res) => {
   }
 
   try {
+
     const data = await vidfetch("/v1/downloads", {
       method: "POST",
 
@@ -559,6 +614,7 @@ app.post("/api/video/download", async (req, res) => {
       typeof job.id !== "string" ||
       !/^dl_[a-zA-Z0-9_-]{4,100}$/.test(job.id)
     ) {
+
       console.error(
         "[VidFetch] unexpected create-job response:",
         JSON.stringify(data).slice(0, 1000)
@@ -581,6 +637,7 @@ app.post("/api/video/download", async (req, res) => {
     });
 
   } catch (error) {
+
     return sendApiError(
       res,
       error,
@@ -589,8 +646,12 @@ app.post("/api/video/download", async (req, res) => {
   }
 });
 
+// ======================================
 // DOWNLOAD STATUS
+// ======================================
+
 app.get("/api/video/status/:id", async (req, res) => {
+
   const jobId = req.params.id;
 
   if (!/^dl_[a-zA-Z0-9_-]{4,100}$/.test(jobId)) {
@@ -601,6 +662,7 @@ app.get("/api/video/status/:id", async (req, res) => {
   }
 
   try {
+
     const job = await getProviderJob(jobId);
 
     const status = String(
@@ -624,6 +686,7 @@ app.get("/api/video/status/:id", async (req, res) => {
     });
 
   } catch (error) {
+
     return sendApiError(
       res,
       error,
@@ -632,8 +695,12 @@ app.get("/api/video/status/:id", async (req, res) => {
   }
 });
 
+// ======================================
 // STREAM FILE THROUGH VYBEMUSE
+// ======================================
+
 app.get("/api/video/file/:id", async (req, res) => {
+
   const jobId = req.params.id;
 
   if (!/^dl_[a-zA-Z0-9_-]{4,100}$/.test(jobId)) {
@@ -643,6 +710,7 @@ app.get("/api/video/file/:id", async (req, res) => {
   let controller;
 
   try {
+
     const job = await getProviderJob(jobId);
 
     const status = String(
@@ -655,6 +723,7 @@ app.get("/api/video/file/:id", async (req, res) => {
       "succeeded",
       "success"
     ].includes(status)) {
+
       return res.status(409).send(
         "This download is not ready yet."
       );
@@ -693,6 +762,7 @@ app.get("/api/video/file/:id", async (req, res) => {
     );
 
     if (contentLength > MAX_FILE_BYTES) {
+
       controller.abort();
 
       return res.status(413).send(
@@ -707,6 +777,7 @@ app.get("/api/video/file/:id", async (req, res) => {
       sourceType.includes("text/html") ||
       sourceType.includes("application/json")
     ) {
+
       controller.abort();
 
       return res.status(502).send(
@@ -746,10 +817,13 @@ app.get("/api/video/file/:id", async (req, res) => {
     let bytesSent = 0;
 
     const byteLimit = new Transform({
+
       transform(chunk, _encoding, callback) {
+
         bytesSent += chunk.length;
 
         if (bytesSent > MAX_FILE_BYTES) {
+
           callback(
             new Error("File exceeded the 512 MB transfer limit.")
           );
@@ -766,6 +840,7 @@ app.get("/api/video/file/:id", async (req, res) => {
     }, 10 * 60 * 1000);
 
     try {
+
       await pipeline(
         Readable.fromWeb(upstream.body),
         byteLimit,
@@ -784,7 +859,9 @@ app.get("/api/video/file/:id", async (req, res) => {
     );
 
   } catch (error) {
+
     if (!res.headersSent) {
+
       console.error("[Download stream error]", error.message);
 
       return res.status(502).send(
@@ -801,21 +878,30 @@ app.get("/api/video/file/:id", async (req, res) => {
   }
 });
 
+// ======================================
 // UNKNOWN API ROUTE
+// ======================================
+
 app.use("/api", (_req, res) => {
+
   res.status(404).json({
     success: false,
     message: "API endpoint not found."
   });
 });
 
+// ======================================
 // ERROR HANDLER
+// ======================================
+
 app.use((error, _req, res, _next) => {
+
   if (
     error instanceof SyntaxError &&
     error.status === 400 &&
     "body" in error
   ) {
+
     return res.status(400).json({
       success: false,
       message: "Invalid JSON request."
@@ -830,8 +916,12 @@ app.use((error, _req, res, _next) => {
   });
 });
 
+// ======================================
 // START SERVER
+// ======================================
+
 app.listen(PORT, () => {
+
   console.log(
     `Vybemuse server listening on port ${PORT}`
   );
