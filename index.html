@@ -1693,6 +1693,386 @@
 
   $("year").textContent = new Date().getFullYear();
 </script>
+  <!-- ==========================================
+     ASPADE ALL-IN-ONE ADVERTISEMENT SYSTEM
+     Adsterra + DebtTrackRwanda + TimeBucks
+=========================================== -->
+
+<div id="aspade-ad-system">
+
+  <!-- ADVERTISEMENT POPUP -->
+  <div id="aspade-ad-popup" aria-label="Advertisement" role="dialog">
+
+    <button id="aspade-ad-close" aria-label="Close advertisement">
+      &times;
+    </button>
+
+    <div class="aspade-ad-header">
+      <span>ADVERTISEMENT</span>
+      <span class="aspade-ad-live">● Sponsored</span>
+    </div>
+
+    <div id="aspade-ad-content"></div>
+
+    <div class="aspade-ad-footer">
+      <span>Sponsored promotion</span>
+      <span id="aspade-ad-countdown"></span>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM ADVERTISEMENT BANNER -->
+  <div id="aspade-bottom-ad">
+    <div class="aspade-banner-label">Sponsored</div>
+
+    <script>
+      var atOptions = {
+        'key': '028ee6e47d3994ca3215867e309c28fc',
+        'format': 'iframe',
+        'height': 60,
+        'width': 468,
+        'params': {}
+      };
+    </script>
+
+    <script
+      data-cfasync="false"
+      src="https://bauval.org/22/028ee6e47d3994ca3215867e309c28fc">
+    </script>
+  </div>
+
+</div>
+
+<style>
+#aspade-ad-system {
+  font-family: Arial, sans-serif;
+}
+
+#aspade-ad-popup {
+  display: none;
+  position: fixed;
+  z-index: 999999;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(370px, calc(100vw - 30px));
+  background: white;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 15px 60px rgba(0,0,0,.35);
+  box-sizing: border-box;
+  color: #202938;
+}
+
+#aspade-ad-close {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  border: none;
+  background: #edf0f5;
+  color: #333;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.aspade-ad-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  padding-right: 30px;
+}
+
+.aspade-ad-live {
+  color: #168c55;
+}
+
+.aspade-ad-title {
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.aspade-ad-description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #606b7c;
+  margin-bottom: 20px;
+}
+
+.aspade-ad-button {
+  display: block;
+  text-decoration: none;
+  text-align: center;
+  padding: 14px;
+  border-radius: 10px;
+  font-weight: bold;
+  color: white;
+  margin-top: 12px;
+}
+
+.aspade-dentrack {
+  background: linear-gradient(135deg,#0756d8,#00a6a6);
+}
+
+.aspade-timebucks {
+  background: linear-gradient(135deg,#6625cc,#b33ee8);
+}
+
+.aspade-ad-footer {
+  border-top: 1px solid #eee;
+  margin-top: 20px;
+  padding-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #888;
+}
+
+#aspade-bottom-ad {
+  max-width: 468px;
+  margin: 20px auto;
+  text-align: center;
+  overflow: hidden;
+}
+
+.aspade-banner-label {
+  font-size: 10px;
+  color: #888;
+  margin-bottom: 5px;
+}
+
+#aspade-ad-popup.aspade-show {
+  display: block;
+  animation: aspadeEnter .35s ease;
+}
+
+@keyframes aspadeEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%,-45%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%,-50%);
+  }
+}
+
+@media(max-width:480px) {
+  #aspade-ad-popup {
+    padding: 18px;
+  }
+}
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const CONFIG = {
+    dentrack: "https://debt-tracking-hub-frontend.onrender.com",
+    timebucks: "https://timebucks.com/?refID=227624790",
+
+    popupDelay: 12000,
+    popupInterval: 90000,
+    popupDuration: 20000
+  };
+
+  const popup = document.getElementById("aspade-ad-popup");
+  const content = document.getElementById("aspade-ad-content");
+  const close = document.getElementById("aspade-ad-close");
+  const countdown = document.getElementById("aspade-ad-countdown");
+
+  const ads = ["dentrack", "timebucks"];
+
+  let currentAd = 0;
+  let timer = null;
+  let countdownTimer = null;
+  let popupOpen = false;
+
+  function showAd(type) {
+
+    if (popupOpen) return;
+
+    if (type === "dentrack") {
+
+      content.innerHTML = `
+        <div style="text-align:center">
+          <div style="font-size:42px">💳</div>
+
+          <div class="aspade-ad-title">
+            Meet DebtTrackRwanda
+          </div>
+
+          <div class="aspade-ad-description">
+            Take control of your debts and payments.
+            Discover a simpler way to manage financial
+            records with DebtTrackRwanda.
+          </div>
+
+          <a class="aspade-ad-button aspade-dentrack"
+             href="${CONFIG.dentrack}"
+             target="_blank"
+             rel="noopener noreferrer">
+             EXPLORE DEBTTRACKRWANDA →
+          </a>
+        </div>
+      `;
+
+    } else {
+
+      content.innerHTML = `
+        <div style="text-align:center">
+          <div style="font-size:42px">🌍</div>
+
+          <div class="aspade-ad-title">
+            Discover TimeBucks
+          </div>
+
+          <div class="aspade-ad-description">
+            Explore online activities and opportunities
+            through TimeBucks. Create an account to
+            discover the available earning options.
+          </div>
+
+          <a class="aspade-ad-button aspade-timebucks"
+             href="${CONFIG.timebucks}"
+             target="_blank"
+             rel="noopener noreferrer">
+             JOIN TIMEBUCKS →
+          </a>
+        </div>
+      `;
+    }
+
+    popup.classList.add("aspade-show");
+    popupOpen = true;
+
+    let remaining = CONFIG.popupDuration / 1000;
+
+    countdown.textContent = remaining + "s";
+
+    clearInterval(countdownTimer);
+
+    countdownTimer = setInterval(function () {
+
+      remaining--;
+
+      countdown.textContent = remaining + "s";
+
+      if (remaining <= 0) {
+        hideAd();
+      }
+
+    }, 1000);
+
+    clearTimeout(timer);
+
+    timer = setTimeout(hideAd, CONFIG.popupDuration);
+  }
+
+  function hideAd() {
+
+    popup.classList.remove("aspade-show");
+
+    popupOpen = false;
+
+    clearInterval(countdownTimer);
+    clearTimeout(timer);
+
+    try {
+      sessionStorage.setItem("aspade_last_ad", Date.now());
+    } catch (e) {}
+  }
+
+  close.addEventListener("click", hideAd);
+
+  function scheduleAds() {
+
+    setTimeout(function () {
+
+      if (!popupOpen) {
+
+        showAd(ads[currentAd]);
+
+        currentAd = (currentAd + 1) % ads.length;
+
+      }
+
+      setInterval(function () {
+
+        if (!popupOpen &&
+            document.visibilityState === "visible") {
+
+          showAd(ads[currentAd]);
+
+          currentAd = (currentAd + 1) % ads.length;
+
+        }
+
+      }, CONFIG.popupInterval);
+
+    }, CONFIG.popupDelay);
+  }
+
+  // Show advertisements after the visitor has had
+  // time to explore the website.
+
+  scheduleAds();
+
+})();
+</script>
+
+<!-- ADSTERRA 300x250 BANNER -->
+<div style="max-width:300px;margin:25px auto;text-align:center;">
+
+  <div style="font-size:10px;color:#888;margin-bottom:5px;">
+    Advertisement
+  </div>
+
+  <script>
+    var atOptions = {
+      'key': '363c1cc9d8a981f40572b880c613d433',
+      'format': 'iframe',
+      'height': 250,
+      'width': 300,
+      'params': {}
+    };
+  </script>
+
+  <script
+    data-cfasync="false"
+    src="https://bauval.org/22/363c1cc9d8a981f40572b880c613d433">
+  </script>
+
+</div>
+
+<!-- ADSTERRA DIRECT SCRIPT -->
+<script
+  data-cfasync="false"
+  src="https://bauval.org/14/594b849876fa97bd78837552c212769c">
+</script>
+
+<!-- ADSTERRA DIRECT LINK -->
+<!-- Use as an ordinary sponsored link, not an automatic redirect. -->
+
+<div style="text-align:center;margin:15px auto;">
+  <a href="https://araplhn.org/4/a3aa78015b0314a0b3e7af04ef780231"
+     target="_blank"
+     rel="sponsored noopener noreferrer"
+     style="display:inline-block;padding:10px 18px;
+     background:#263b70;color:white;
+     border-radius:8px;text-decoration:none;">
+     Discover Sponsored Content
+  </a>
+</div>
+
+<!-- END ASPADE ADVERTISEMENT SYSTEM -->
 
 </body>
 </html>
